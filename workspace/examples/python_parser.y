@@ -10,12 +10,13 @@ void yyerror(const char* msg);
 
 %token DEF RETURN IF ELSE
 %token ID NUMBER
-%token PLUS MINUS TIMES DIVIDE ASSIGN
-%token LPAREN RPAREN COMMA COLON
+%token PLUS MINUS TIMES DIVIDE ASSIGN MOD POW
+%token LPAREN RPAREN COMMA COLON LBRACKET RBRACKET
 %token NEWLINE
 
 %left PLUS MINUS
-%left TIMES DIVIDE
+%left TIMES DIVIDE MOD
+%right POW
 
 %%
 
@@ -32,7 +33,7 @@ statement
     : ID ASSIGN expr NEWLINE   { printf("  [PARSE] Assignment\n"); }
     | expr NEWLINE             { printf("  [PARSE] Expression statement\n"); }
     | func_def
-    | NEWLINE                  { /* blank line – ignore */ }
+    | NEWLINE                  { /* blank line - ignore */ }
     ;
 
 func_def
@@ -59,6 +60,12 @@ expr
 term
     : term TIMES  factor       { printf("  [PARSE] Multiplication\n"); }
     | term DIVIDE factor       { printf("  [PARSE] Division\n"); }
+    | term MOD    factor       { printf("  [PARSE] Modulo\n"); }
+    | power
+    ;
+
+power
+    : power POW factor         { printf("  [PARSE] Exponentiation\n"); }
     | factor
     ;
 
@@ -66,11 +73,26 @@ factor
     : ID
     | NUMBER
     | LPAREN expr RPAREN
+    | list
+    ;
+
+list
+    : LBRACKET item_list RBRACKET  { printf("  [PARSE] List\n"); }
+    | LBRACKET RBRACKET            { printf("  [PARSE] Empty list\n"); }
+    ;
+
+item_list
+    : item
+    | item_list COMMA item         { printf("  [PARSE] List item\n"); }
+    ;
+
+item
+    : expr
     ;
 
 %%
 
-/* ── Support functions ───────────────────────────────────────────────────── */
+/* -- Support functions ---------------------------------------------------- */
 
 void yyerror(const char* msg) {
     fprintf(stderr, "\n  [SYNTAX ERROR] %s at line %d\n", msg, line);
@@ -80,7 +102,7 @@ int main() {
     printf("=== Python Parser (Flex + YACC) ===\n\n");
     int result = yyparse();
     if (result == 0) {
-        printf("\n[OK] Input parsed successfully — no syntax errors.\n");
+        printf("\n[OK] Input parsed successfully -- no syntax errors.\n");
     } else {
         printf("\n[FAIL] Parsing stopped due to syntax error(s).\n");
     }

@@ -28,13 +28,17 @@ SPACE      [ \t]
 
 "+"        { print_token("PLUS");   return PLUS;   }
 "-"        { print_token("MINUS");  return MINUS;  }
+"**"       { print_token("POW");    return POW;    }
 "*"        { print_token("TIMES");  return TIMES;  }
 "/"        { print_token("DIVIDE"); return DIVIDE; }
+"%"        { print_token("MOD");    return MOD;    }
 "="        { print_token("ASSIGN"); return ASSIGN; }
 "("        { print_token("LPAREN"); return LPAREN; }
 ")"        { print_token("RPAREN"); return RPAREN; }
 ","        { print_token("COMMA");  return COMMA;  }
 ":"        { print_token("COLON");  return COLON;  }
+"["        { print_token("LBRACKET"); return LBRACKET; }
+"]"        { print_token("RBRACKET"); return RBRACKET; }
 
 \n         { line++; return NEWLINE; }
 {SPACE}+   { /* skip spaces and tabs */ }
